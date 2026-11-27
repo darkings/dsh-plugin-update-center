@@ -112,6 +112,16 @@ window.__ModuleLoader__.load({
       'residue.cleaned': '已清理 {count} 项',
       'residue.scan': '重新扫描',
       'residue.line': '第 {line} 行',
+      'panel.resultsTitle': '上一批更新结果',
+      'restart.tooltip': '插件已更新，需要重启 DSH 生效',
+      'restart.tooltipBlocked': '更新未完成，先处理失败项',
+      'restart.banner': '已更新 {count} 个插件，需要完整重启 DSH 才能生效。',
+      'restart.bannerBlocked': '更新未完成：有插件更新失败且未回滚。请先重试失败项，再完整重启 DSH。',
+      'results.summary': '上一批：已更新 {updated} 个，{failed} 个失败',
+      'results.summaryClean': '上一批：已更新 {updated} 个插件',
+      'results.summaryEmpty': '上一批未完成',
+      'results.show': '查看上一批结果',
+      'results.back': '返回更新列表',
     }
 
     const en = {
@@ -208,6 +218,16 @@ window.__ModuleLoader__.load({
       'residue.cleaned': 'Cleaned {count} items',
       'residue.scan': 'Scan again',
       'residue.line': 'line {line}',
+      'panel.resultsTitle': 'Last batch results',
+      'restart.tooltip': 'Plugins updated. Restart DSH to apply them.',
+      'restart.tooltipBlocked': 'The update did not finish. Handle the failed plugins first.',
+      'restart.banner': 'Updated {count} plugins. Restart DSH completely to apply them.',
+      'restart.bannerBlocked': 'The update did not finish: a plugin failed and was not rolled back. Retry the failed plugins, then restart DSH completely.',
+      'results.summary': 'Last batch: {updated} updated, {failed} failed',
+      'results.summaryClean': 'Last batch: {updated} plugins updated',
+      'results.summaryEmpty': 'The last batch did not finish',
+      'results.show': 'View last batch results',
+      'results.back': 'Back to updates',
     }
 
     const STYLE = [
@@ -216,6 +236,10 @@ window.__ModuleLoader__.load({
       '.dshpu-chip:hover{background:color-mix(in srgb, var(--dsw-alias-brand-primary-new-colorprimary-new-color,#4176e6) 14%, transparent)}',
       '.dshpu-chip.is-residue{border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 25%, transparent);color:var(--dsw-alias-state-warn-primary,#b26a00);background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 8%, transparent)}',
       '.dshpu-chip.is-residue:hover{background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 14%, transparent)}',
+      '.dshpu-chip.is-restart{grid-template-columns:14px;width:28px;padding:0;justify-content:center;border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 45%, transparent);color:var(--dsw-alias-state-warn-primary,#b26a00);background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 10%, transparent)}',
+      '.dshpu-chip.is-restart:hover{background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 18%, transparent)}',
+      '.dshpu-chip.is-restart[data-blocked="true"]{border-color:color-mix(in srgb, var(--dsw-alias-state-error-primary,#d93025) 45%, transparent);color:var(--dsw-alias-state-error-primary,#d93025);background:color-mix(in srgb, var(--dsw-alias-state-error-primary,#d93025) 10%, transparent)}',
+      '.dshpu-chip.is-restart[data-blocked="true"]:hover{background:color-mix(in srgb, var(--dsw-alias-state-error-primary,#d93025) 16%, transparent)}',
       '.dshpu-chip:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#4d6bfe));outline-offset:2px}',
       '.dshpu-chipIcon{display:grid;place-items:center;width:14px;height:14px}',
       '.dshpu-chipText{font-variant-numeric:tabular-nums}',
@@ -265,6 +289,14 @@ window.__ModuleLoader__.load({
       '.dshpu-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;width:100%}',
       '.dshpu-footerError{flex:1;min-width:0;margin-right:8px;font-size:12px;line-height:18px;color:var(--dsw-alias-state-error-primary,#d93025);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.dshpu-modal.dshpu-modal{width:560px;max-width:calc(100vw - 48px)}',
+      '.dshpu-banner{margin-bottom:14px}',
+      '.dshpu-restartBar{display:flex;align-items:center;gap:10px;border:1px solid color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 45%, transparent);border-radius:10px;padding:8px 10px 8px 12px;background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 8%, transparent);color:var(--dsw-alias-state-warn-primary,#b26a00);font-size:12px;line-height:18px}',
+      '.dshpu-restartBar[data-blocked="true"]{border-color:color-mix(in srgb, var(--dsw-alias-state-error-primary,#d93025) 45%, transparent);background:color-mix(in srgb, var(--dsw-alias-state-error-primary,#d93025) 8%, transparent);color:var(--dsw-alias-state-error-primary,#d93025)}',
+      '.dshpu-restartBar svg{flex:none}',
+      '.dshpu-restartText{flex:1;min-width:0;word-break:break-word}',
+      '.dshpu-restartError{margin-top:2px;color:var(--dsw-alias-state-error-primary,#d93025)}',
+      '.dshpu-lastBatch{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--dsw-alias-border-l1,#eceef2);border-radius:10px;padding:6px 8px 6px 12px;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary,#657080);background:var(--dsw-alias-bg-layer-2,#f7f8fa)}',
+      '.dshpu-back{display:flex;justify-content:flex-start}',
       '@media (prefers-reduced-motion: reduce){.dshpu-spin{animation:none}.dshpu-barFill{transition:none}}',
     ].join('')
 
@@ -301,6 +333,39 @@ window.__ModuleLoader__.load({
       return Math.max(0, Math.min(job.state === 'running' ? 99 : 100, value))
     }
 
+    /**
+     * A finished batch must not own the dialog: opening the entry after an
+     * update has to show the newest available updates, with the previous
+     * batch reachable on demand instead of hiding them.
+     */
+    function resolvePanelView(job, resultsView) {
+      const state = job === null || job === undefined ? null : job.state
+      const active = state === 'queued' || state === 'starting' || state === 'running'
+      const finished = job !== null && job !== undefined && active !== true
+        && ((job.results?.length ?? 0) > 0 || job.state === 'failed')
+      return { active, finished, showJob: active === true || (finished === true && resultsView === true) }
+    }
+
+    /**
+     * The restart requirement is Host state, not job state: it survives closing
+     * the dialog and later batches. `blocked` means the last batch left an
+     * unreconciled failure, so restarting now could boot a broken profile.
+     */
+    function resolveRestart(snapshot) {
+      const job = snapshot?.job ?? null
+      const restart = snapshot?.restart ?? null
+      const jobPending = job !== null && job.restartRequired === true && job.unreconciled !== true
+      const pending = restart?.pending === true || jobPending === true
+      const blocked = restart?.blocked === true
+        || (job !== null && job.unreconciled === true && job.restartRequired === true)
+      const names = Array.isArray(restart?.names) && restart.names.length > 0
+        ? restart.names.filter((name) => typeof name === 'string')
+        : (job?.results ?? [])
+          .filter((entry) => entry.ok === true && (entry.restartRequired === true || entry.hasClient === true))
+          .map((entry) => entry.name)
+          .filter((name) => typeof name === 'string')
+      return { pending, blocked: pending === true && blocked === true, count: names.length, names }
+    }
     function apply(ctx) {
       const store = createStore({ snapshot: null, residue: null, loading: true, checking: false, error: null })
       let disposed = false
@@ -468,15 +533,6 @@ window.__ModuleLoader__.load({
         }
       }
 
-      async function dismissJob() {
-        try {
-          const snapshot = await api({ action: 'dismiss' })
-          publish({ snapshot })
-        } catch {
-          // A stale dismiss is harmless; the next state read reconciles it.
-        }
-      }
-
       function schedule() {
         if (disposed) return
         if (timer !== null) clearTimeout(timer)
@@ -498,10 +554,47 @@ window.__ModuleLoader__.load({
         return t('phase.' + (phase === 'verifying' || phase === 'removing' || phase === 'installing' || phase === 'finished' ? phase : 'finished'))
       }
 
+
       function StatusNote({ tone = 'info', icon, children }) {
         return h('div', { className: 'dshpu-note', 'data-tone': tone },
           icon,
           h('div', { className: 'dshpu-noteText' }, children),
+        )
+      }
+
+      /**
+       * The one place a restart is offered. It stays visible for as long as the
+       * Host reports a pending restart, so `稍后` (closing the dialog) does not
+       * silently drop the requirement.
+       */
+      function RestartBanner({ visible, count, blocked, restarting, errorText, retryBusy, onRestart, onRetryFailed }) {
+        if (visible !== true) return null
+        return h('div', { className: 'dshpu-banner' },
+          h('div', {
+            className: 'dshpu-restartBar',
+            role: 'status',
+            'data-blocked': blocked === true ? 'true' : undefined,
+          },
+            h(blocked === true ? UI.IconWarningOutlineMedium : UI.IconRefreshOutlineRegular, { size: 16 }),
+            h('div', { className: 'dshpu-restartText' },
+              blocked === true ? t('restart.bannerBlocked') : t('restart.banner', { count }),
+              errorText === null || errorText === undefined
+                ? null
+                : h('div', { className: 'dshpu-restartError' }, errorText)),
+            blocked === true
+              ? onRetryFailed === undefined
+                ? null
+                : h(UI.Button, {
+                  variant: 'outline',
+                  disabled: retryBusy === true,
+                  onClick: onRetryFailed,
+                }, retryBusy === true ? t('done.retryBusy') : t('done.retryFailed'))
+              : h(UI.Button, {
+                variant: 'primary',
+                disabled: restarting === true,
+                onClick: onRestart,
+              }, restarting === true ? t('done.restarting') : t('done.restartButton')),
+          ),
         )
       }
 
@@ -533,7 +626,7 @@ window.__ModuleLoader__.load({
         )
       }
 
-      function ProgressView({ job, refresh, retryFailed, retryBusy, restartApp, restarting, restartError }) {
+      function ProgressView({ job, refresh, retryFailed, retryBusy, restartApp, restarting, restartError, onBack }) {
         const [, setTick] = useState(0)
         const waiting = job.state === 'queued' || job.state === 'starting'
         const needsReload = refresh?.needsReload === true
@@ -578,6 +671,10 @@ window.__ModuleLoader__.load({
           : ' ' + (unreconciled.rollback.ok === true ? t('done.rollbackOk') : t('done.rollbackFailed'))
 
         return h(React.Fragment, null,
+          onBack === undefined
+            ? null
+            : h('div', { className: 'dshpu-back' },
+              h('button', { type: 'button', className: 'dshpu-link', onClick: onBack }, t('results.back'))),
           waiting
             ? h(StatusNote, { tone: 'info', icon: h(UI.IconClockOutlineRegular, { size: 16 }) }, phaseText)
             : h('div', { className: 'dshpu-progress' },
@@ -647,10 +744,6 @@ window.__ModuleLoader__.load({
             ? h(StatusNote, { tone: 'info', icon: h(UI.IconInfoOutlineRegular, { size: 16 }) },
               t('done.skipped', { count: skipped.length }))
             : null,
-          job.state === 'done' && failures.length === 0 && job.restartRequired === true
-            ? h(StatusNote, { tone: 'info', icon: h(UI.IconInfoOutlineRegular, { size: 16 }) },
-              t('done.restart'))
-            : null,
           job.state === 'done' && refresh?.reloaded === true
             ? h(StatusNote, { tone: 'info', icon: h(UI.IconRefreshOutlineRegular, { size: 16 }) }, t('refresh.done'))
             : null,
@@ -679,14 +772,27 @@ window.__ModuleLoader__.load({
         )
       }
 
-      function ListView({ state, updates, selected, toggle, busy, queueOffer, desktopBlocked, desktopPhase }) {
+      function ListView({ state, updates, selected, toggle, busy, queueOffer, desktopBlocked, desktopPhase, lastJob, onShowResults }) {
         const snapshot = state.snapshot
+        const lastResults = lastJob?.results ?? []
+        const lastOk = lastResults.filter((entry) => entry.ok === true).length
+        const lastFailed = lastResults.filter((entry) => entry.ok !== true && entry.skipped !== true).length
         const checking = state.checking || snapshot?.checking === true
         const checkedAt = snapshot?.checkedAt
         const risky = (item) => item.bootCritical === true || (item.dependents?.length ?? 0) > 0
         const riskySelected = updates.filter((item) => selected.has(item.name) && risky(item))
         const riskyUnselected = updates.filter((item) => !selected.has(item.name) && risky(item))
         return h('div', { className: 'dshpu-body' },
+          lastJob === null || lastJob === undefined
+            ? null
+            : h('div', { className: 'dshpu-lastBatch' },
+              h('span', null,
+                lastOk === 0 && lastFailed === 0
+                  ? t('results.summaryEmpty')
+                  : lastFailed > 0
+                    ? t('results.summary', { updated: lastOk, failed: lastFailed })
+                    : t('results.summaryClean', { updated: lastOk })),
+              h('button', { type: 'button', className: 'dshpu-link', onClick: onShowResults }, t('results.show'))),
           h('div', { className: 'dshpu-summary' },
             h('div', { className: 'dshpu-summaryText' },
               updates.length > 0 ? t('list.summary', { count: updates.length }) : t('list.empty'),
@@ -770,20 +876,40 @@ window.__ModuleLoader__.load({
         const state = useStoreValue()
         const snapshot = state.snapshot
         const job = snapshot?.job ?? null
-        const jobState = job?.state
-        const showJob = job !== null && (['queued', 'starting', 'running'].includes(jobState) || (job.results?.length ?? 0) > 0)
         const checking = state.checking || snapshot?.checking === true
         const updates = snapshot?.updates ?? []
         const namesKey = updates.map((item) => item.name).join('|')
         const desktopPhase = snapshot?.desktopUpdate?.phase
         const desktopBlocked = typeof desktopPhase === 'string'
           && ['available', 'downloading', 'verifying', 'installing', 'ready'].includes(desktopPhase)
+        const restart = resolveRestart(snapshot)
         const [selected, setSelected] = useState(() => new Set())
         const [busy, setBusy] = useState(false)
         const [actionError, setActionError] = useState(null)
         const [queueOffer, setQueueOffer] = useState(false)
+        // A finished batch is reachable on demand; the dialog itself always
+        // opens on the newest state so a fresh update list is never hidden
+        // behind the previous batch's progress view.
+        const [resultsView, setResultsView] = useState(false)
+        const wasOpen = useRef(open === true)
+        const view = resolvePanelView(job, resultsView)
+        const activeJob = view.active
+        const showJob = view.showJob
+        const finishedJob = view.finished
+        const failedResults = (job?.results ?? []).filter((entry) => entry.ok !== true && entry.skipped !== true)
 
         useLocaleTick()
+
+        useEffect(() => {
+          if (open === true && wasOpen.current !== true) setResultsView(activeJob === true)
+          wasOpen.current = open === true
+        }, [open])
+
+        // Starting a batch from this dialog keeps the progress view selected
+        // once it finishes, so the result is shown instead of snapping away.
+        useEffect(() => {
+          if (activeJob === true) setResultsView(true)
+        }, [activeJob, job?.id])
 
         useEffect(() => {
           if (showJob) return
@@ -830,23 +956,44 @@ window.__ModuleLoader__.load({
           }
         }
 
+        // Closing the dialog only hides it: the finished job and the restart
+        // notice stay on the Host, so the next open does not lose them.
         const handleClose = () => {
-          if (job !== null && !['running', 'queued', 'starting'].includes(job.state)) void dismissJob()
           onClose()
         }
 
         const loading = snapshot === null || snapshot === undefined || (checking && updates.length === 0)
         let body
-        if (showJob) body = h(ProgressView, { job, refresh, retryFailed, retryBusy, restartApp, restarting, restartError })
-        else if (loading) body = h(EmptyOrLoading, { state })
-        else body = h(ListView, { state, updates, selected, toggle, busy, queueOffer, desktopBlocked, desktopPhase })
+        if (showJob) {
+          body = h(ProgressView, {
+            job,
+            refresh,
+            retryFailed,
+            retryBusy,
+            restartApp,
+            restarting,
+            restartError,
+            onBack: finishedJob === true ? () => setResultsView(false) : undefined,
+          })
+        } else if (loading) {
+          body = h(EmptyOrLoading, { state })
+        } else {
+          body = h(ListView, {
+            state,
+            updates,
+            selected,
+            toggle,
+            busy,
+            queueOffer,
+            desktopBlocked,
+            desktopPhase,
+            lastJob: finishedJob === true ? job : null,
+            onShowResults: () => setResultsView(true),
+          })
+        }
 
         const queueWaiting = showJob && (job.state === 'queued' || job.state === 'starting')
-        const failedResults = (job?.results ?? []).filter((entry) => entry.ok !== true && entry.skipped !== true)
-        const unreconciled = job?.unreconciled === true || failedResults.some((entry) => entry.reconciled !== true)
-        const canRetry = showJob && failedResults.length > 0 && !['queued', 'starting', 'running'].includes(job.state)
-        const canRestart = showJob && job.state === 'done' && job.restartRequired === true && unreconciled !== true
-        const partial = failedResults.length > 0
+        const canRetry = showJob && activeJob !== true && failedResults.length > 0
         const restartErrorText = restartError === null || restartError === undefined
           ? null
           : restartError === 'restart-timeout' ? t('done.restartTimeout') : t('done.restartUnavailable')
@@ -854,24 +1001,14 @@ window.__ModuleLoader__.load({
           actionError !== null
             ? h('div', { className: 'dshpu-footerError' }, message(actionError))
             : null,
-          restartErrorText !== null
-            ? h('div', { className: 'dshpu-footerError' }, restartErrorText)
-            : null,
           showJob && job.state === 'running'
             ? h(UI.Button, { variant: 'outline', onClick: handleClose }, t('panel.background'))
             : null,
           queueWaiting
             ? h(UI.Button, { variant: 'outline', onClick: () => { void cancelQueued() } }, t('queue.cancel'))
             : null,
-          showJob && !queueWaiting && job.state !== 'running' && (canRetry || canRestart)
+          showJob && activeJob !== true
             ? h(UI.Button, { variant: 'outline', onClick: handleClose }, t('panel.done'))
-            : null,
-          canRestart
-            ? h(UI.Button, {
-              variant: partial ? 'outline' : 'primary',
-              disabled: restarting === true,
-              onClick: () => { void restartApp() },
-            }, restarting === true ? t('done.restarting') : t('done.restartButton'))
             : null,
           canRetry
             ? h(UI.Button, {
@@ -880,13 +1017,10 @@ window.__ModuleLoader__.load({
               onClick: () => { void retryFailed() },
             }, retryBusy === true ? t('done.retryBusy') : t('done.retryFailed'))
             : null,
-          showJob && !queueWaiting && job.state !== 'running' && !canRetry && !canRestart
-            ? h(UI.Button, { variant: 'primary', onClick: handleClose }, t('panel.done'))
+          showJob !== true
+            ? h(UI.Button, { variant: 'outline', onClick: handleClose }, t('panel.close'))
             : null,
-          !showJob
-            ? h(UI.Button, { variant: 'outline', onClick: handleClose }, t('panel.cancel'))
-            : null,
-          !showJob && updates.length > 0
+          showJob !== true && updates.length > 0
             ? h(UI.Button, {
               variant: 'primary',
               disabled: busy || checking || selected.size === 0 || desktopBlocked,
@@ -895,8 +1029,19 @@ window.__ModuleLoader__.load({
             : null,
         )
 
+        const banner = h(RestartBanner, {
+          visible: restart.pending === true && activeJob !== true,
+          count: restart.count,
+          blocked: restart.blocked,
+          restarting,
+          errorText: restartErrorText,
+          onRestart: () => { void restartApp() },
+          onRetryFailed: failedResults.length > 0 ? () => { void retryFailed() } : undefined,
+          retryBusy,
+        })
+
         const title = showJob
-          ? queueWaiting ? t('queue.title') : t('panel.progressTitle')
+          ? queueWaiting ? t('queue.title') : activeJob ? t('panel.progressTitle') : t('panel.resultsTitle')
           : t('panel.title')
 
         return h(UI.Modal, {
@@ -909,6 +1054,7 @@ window.__ModuleLoader__.load({
           contentClassName: 'dshpu-modalContent',
         },
           h('style', null, STYLE),
+          banner,
           body,
         )
       }
@@ -1080,6 +1226,10 @@ window.__ModuleLoader__.load({
         const waiting = phase === 'queued' || phase === 'starting'
         const count = updates.length
         const updateVisible = open || running || waiting || count > 0
+        const restart = resolveRestart(snapshot)
+        // Driven by Host state, not by the dialog: the restart chip stays in the
+        // account row after the dialog is closed, until DSH actually restarts.
+        const restartVisible = restart.pending === true
         const residue = state.residue
         const residueCount = residue?.items?.length ?? 0
         const residueVisible = openResidue || residueCount > 0
@@ -1190,10 +1340,29 @@ window.__ModuleLoader__.load({
               ? t('action.tooltip', { count })
               : t('action.label')
         const residueLabel = t('residue.tooltip', { count: residueCount })
+        const restartLabel = t(restart.blocked === true ? 'restart.tooltipBlocked' : 'restart.tooltip')
 
-        const chips = host !== null && (updateVisible || residueVisible)
+        const chips = host !== null && (updateVisible || residueVisible || restartVisible)
           ? createPortal(
             h(React.Fragment, null,
+              restartVisible
+                ? h(UI.Tooltip, { label: restartLabel, side: 'top', align: 'end' },
+                  h('button', {
+                    type: 'button',
+                    className: 'dshpu-chip is-restart',
+                    'data-blocked': restart.blocked === true ? 'true' : undefined,
+                    'aria-label': restartLabel,
+                    onClick: () => {
+                      setOpen(true)
+                      void refresh()
+                    },
+                  },
+                    h('span', { className: 'dshpu-chipIcon' },
+                      restart.blocked === true
+                        ? h(UI.IconWarningOutlineMedium, { size: 14 })
+                        : h(UI.IconRefreshOutlineRegular, { size: 14 })),
+                  ))
+                : null,
               updateVisible
                 ? h(UI.Tooltip, { label: updateLabel, side: 'top', align: 'end' },
                   h('button', {
@@ -1293,6 +1462,12 @@ window.__ModuleLoader__.load({
       }, 'dsh-plugin-update-center: desktop update gate')
     }
 
-    return { inject: ['slots', 'locale'], apply }
+    return {
+      inject: ['slots', 'locale'],
+      apply,
+      // Pure view decisions, exported so the Node test can verify them without
+      // a browser renderer.
+      __testing: { resolvePanelView, resolveRestart },
+    }
   },
 })

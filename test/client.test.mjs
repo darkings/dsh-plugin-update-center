@@ -66,6 +66,27 @@ test('client module registers the sidebar footer action', async () => {
     assert.equal(slots[0].options.id, 'dsh-plugin-update-center')
     assert.equal(typeof slots[0].component, 'function')
 
+    const { resolvePanelView, resolveRestart } = client.__testing
+    assert.deepEqual(resolvePanelView({ state: 'done', results: [{ ok: true }] }, false), { active: false, finished: true, showJob: false })
+    assert.deepEqual(resolvePanelView({ state: 'done', results: [{ ok: true }] }, true), { active: false, finished: true, showJob: true })
+    assert.deepEqual(resolvePanelView({ state: 'running', results: [] }, false), { active: true, finished: false, showJob: true })
+    assert.deepEqual(resolvePanelView({ state: 'failed', results: [] }, false), { active: false, finished: true, showJob: false })
+
+    assert.deepEqual(
+      resolveRestart({ job: null, restart: { pending: true, names: ['a'], blocked: false } }),
+      { pending: true, blocked: false, count: 1, names: ['a'] },
+    )
+    assert.deepEqual(
+      resolveRestart({ job: null, restart: { pending: true, names: ['a'], blocked: true } }),
+      { pending: true, blocked: true, count: 1, names: ['a'] },
+    )
+    // Older Host: the flag only existed on the job.
+    assert.deepEqual(
+      resolveRestart({ job: { state: 'done', restartRequired: true, unreconciled: false, results: [{ ok: true, name: 'a', hasClient: true }] } }),
+      { pending: true, blocked: false, count: 1, names: ['a'] },
+    )
+    assert.equal(resolveRestart(null).pending, false)
+
     for (const dispose of effects) if (typeof dispose === 'function') dispose()
   } finally {
     globalThis.window = previousWindow

@@ -600,3 +600,106 @@ test('restart-required installation suppresses the reload prompt', async () => {
   assert.equal(job.restartRequired, true)
   assert.equal(job.reloadRequired, false)
 })
+
+test('keeps the restart requirement after the job is dismissed', async () => {
+  const { engine } = makeEngine()
+  await engine.check({ force: true })
+  engine.state.rows[0].hasClient = true
+  await engine.start(['pkg-a'])
+  await waitFor(() => engine.state.job.state !== 'running')
+  const snapshot = engine.snapshot()
+  assert.equal(snapshot.job.restartRequired, true)
+  assert.equal(snapshot.restart.pending, true)
+  assert.deepEqual(snapshot.restart.names, ['pkg-a'])
+  assert.equal(snapshot.restart.blocked, false)
+  // Closing the dialog must not be able to erase the restart requirement.
+  const dismissed = engine.dismiss()
+  assert.equal(dismissed.job, null)
+  assert.equal(dismissed.restart.pending, true)
+  assert.deepEqual(dismissed.restart.names, ['pkg-a'])
+})
+
+test('a later host-only batch keeps the pending restart', async () => {
+  const rows = [
+    { name: 'pkg-a', version: '1.0.0', source: 'pkg-a@1.0.0', installed: true, availability: 'profile', removable: true, enabled: true },
+    { name: 'pkg-b', version: '1.0.0', source: 'pkg-b@1.0.0', installed: true, availability: 'profile', removable: true, enabled: true },
+  ]
+  const documents = {
+    'pkg-a': { latest: '1.2.0', manifests: { '1.0.0': { ...manifest('1.0.0'), name: 'pkg-a' }, '1.2.0': { ...manifest('1.2.0'), name: 'pkg-a' } } },
+    'pkg-b': { latest: '1.2.0', manifests: { '1.0.0': { ...manifest('1.0.0'), name: 'pkg-b' }, '1.2.0': { ...manifest('1.2.0'), name: 'pkg-b' } } },
+  }
+  const registry = {
+    async release(name, signal, options = {}) {
+      const entry = documents[name]
+      const version = options.version ?? entry.latest
+      const document = entry.manifests[version]
+      if (document === undefined) throw Object.assign(new Error('registry-unavailable'), { code: 'registry-unavailable' })
+      return { version, registry: 'https://registry.npmjs.org', manifest: document }
+    },
+  }
+  const { engine } = makeEngine({ manager: makeManager({ bundles: rows }), registry })
+  const checked = await engine.check({ force: true })
+  assert.equal(checked.updates.length, 2)
+  assert.equal(checked.restart.pending, false)
+  engine.state.rows.find((row) => row.name === 'pkg-a').hasClient = true
+  await engine.start(['pkg-a'])
+  await waitFor(() => engine.state.job.state !== 'running')
+  engine.dismiss()
+  // The next batch updates a Host-only plugin: nothing new needs a restart,
+  // but the earlier client update still does.
+  await engine.check({ force: true })
+  await engine.start(['pkg-b'])
+  await waitFor(() => engine.state.job.state !== 'running')
+  assert.equal(engine.state.job.restartRequired, false)
+  const snapshot = engine.snapshot()
+  assert.equal(snapshot.restart.pending, true)
+  assert.deepEqual(snapshot.restart.names, ['pkg-a'])
+})
+
+test('an unreconciled failure blocks the restart prompt', async () => {
+  const rows = [
+    { name: 'pkg-a', version: '1.0.0', source: 'pkg-a@1.0.0', installed: true, availability: 'profile', removable: true, enabled: true },
+    { name: 'pkg-b', version: '1.0.0', source: 'pkg-b@1.0.0', installed: true, availability: 'profile', removable: true, enabled: true },
+  ]
+  const documents = {
+    'pkg-a': { latest: '1.2.0', manifests: { '1.0.0': { ...manifest('1.0.0'), name: 'pkg-a' }, '1.2.0': { ...manifest('1.2.0'), name: 'pkg-a' } } },
+    'pkg-b': { latest: '1.2.0', manifests: { '1.0.0': { ...manifest('1.0.0'), name: 'pkg-b' }, '1.2.0': { ...manifest('1.2.0'), name: 'pkg-b' } } },
+  }
+  const registry = {
+    async release(name, signal, options = {}) {
+      const entry = documents[name]
+      const version = options.version ?? entry.latest
+      const document = entry.manifests[version]
+      if (document === undefined) throw Object.assign(new Error('registry-unavailable'), { code: 'registry-unavailable' })
+      return { version, registry: 'https://registry.npmjs.org', manifest: document }
+    },
+  }
+  const manager = makeManager({
+    bundles: rows,
+    remove: async (name) => {
+      const row = rows.find((entry) => entry.name === name)
+      if (row !== undefined) row.installed = false
+      return name === 'pkg-b'
+        ? { changed: false, application: 'failed', error: { code: 'operation-error' } }
+        : { changed: true, application: 'applied' }
+    },
+    install: async (spec) => spec.startsWith('pkg-b@1.0.0')
+      ? { changed: false, application: 'failed', error: { code: 'rollback-failed' } }
+      : { changed: true, application: 'applied' },
+  })
+  const { engine } = makeEngine({ manager, registry })
+  await engine.check({ force: true })
+  engine.state.rows.find((row) => row.name === 'pkg-a').hasClient = true
+  await engine.start(['pkg-a'])
+  await waitFor(() => engine.state.job.state !== 'running')
+  assert.equal(engine.snapshot().restart.blocked, false)
+  engine.dismiss()
+  await engine.start(['pkg-b'])
+  await waitFor(() => engine.state.job.state !== 'running')
+  const job = engine.state.job
+  assert.equal(job.state, 'failed')
+  assert.equal(job.unreconciled, true)
+  const snapshot = engine.snapshot()
+  assert.equal(snapshot.restart.pending, true)
+  assert.equal(snapshot.restart.blocked, true)
+})
