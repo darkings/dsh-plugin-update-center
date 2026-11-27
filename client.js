@@ -240,17 +240,29 @@ window.__ModuleLoader__.load({
 
     const STYLE = [
       '.dshpu-rowHost{display:inline-flex;flex:none;align-items:center;gap:4px;min-width:0}',
-      '.dshpu-chip{box-sizing:border-box;display:inline-grid;grid-template-columns:14px max-content;align-items:center;column-gap:4px;height:28px;padding:0 8px;border:1px solid color-mix(in srgb, var(--dsw-alias-brand-primary-new-colorprimary-new-color,#4176e6) 20%, transparent);border-radius:var(--dsw-radius-sm,8px);color:var(--dsw-alias-brand-primary-new-colorprimary-new-color,#4176e6);background:color-mix(in srgb, var(--dsw-alias-brand-primary-new-colorprimary-new-color,#4176e6) 8%, transparent);font-family:inherit;font-size:12px;font-weight:500;line-height:18px;white-space:nowrap;cursor:pointer;flex:none}',
+      '.dshpu-chip{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;min-width:28px;padding:0 8px;border:1px solid color-mix(in srgb, var(--dsw-alias-brand-primary-new-colorprimary-new-color,#4176e6) 20%, transparent);border-radius:var(--dsw-radius-sm,8px);color:var(--dsw-alias-brand-primary-new-colorprimary-new-color,#4176e6);background:color-mix(in srgb, var(--dsw-alias-brand-primary-new-colorprimary-new-color,#4176e6) 8%, transparent);font-family:inherit;font-size:12px;font-weight:500;line-height:18px;white-space:nowrap;cursor:pointer;flex:none}',
       '.dshpu-chip:hover{background:color-mix(in srgb, var(--dsw-alias-brand-primary-new-colorprimary-new-color,#4176e6) 14%, transparent)}',
-      '.dshpu-chip.is-residue{border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 25%, transparent);color:var(--dsw-alias-state-warn-primary,#b26a00);background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 8%, transparent)}',
-      '.dshpu-chip.is-residue:hover{background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 14%, transparent)}',
-      '.dshpu-chip.is-restart{grid-template-columns:14px;width:28px;padding:0;justify-content:center;border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 45%, transparent);color:var(--dsw-alias-state-warn-primary,#b26a00);background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 10%, transparent)}',
-      '.dshpu-chip.is-restart:hover{background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#b26a00) 18%, transparent)}',
+      '.dshpu-chip.is-residue{border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#f59e0b) 25%, transparent);color:var(--dsw-alias-state-warn-label,#dd8629);background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#f59e0b) 8%, transparent)}',
+      '.dshpu-chip.is-residue:hover{background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#f59e0b) 14%, transparent)}',
+      // Restart chip in DSH's own amber ramp (static-amber-500 #f59e0b border and
+      // tint, amber-600 #dd8629 glyph) so it reads as a warning-grade action
+      // without inventing colours outside the design system.
+      '.dshpu-chip.is-restart{width:28px;padding:0;border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#f59e0b) 45%, transparent);color:var(--dsw-alias-state-warn-label,#dd8629);background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#f59e0b) 14%, transparent)}',
+      '.dshpu-chip.is-restart:hover{border-color:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#f59e0b) 62%, transparent);background:color-mix(in srgb, var(--dsw-alias-state-warn-primary,#f59e0b) 22%, transparent)}',
       '.dshpu-chip.is-restart[data-blocked="true"]{border-color:color-mix(in srgb, var(--dsw-alias-state-error-primary,#d93025) 45%, transparent);color:var(--dsw-alias-state-error-primary,#d93025);background:color-mix(in srgb, var(--dsw-alias-state-error-primary,#d93025) 10%, transparent)}',
       '.dshpu-chip.is-restart[data-blocked="true"]:hover{background:color-mix(in srgb, var(--dsw-alias-state-error-primary,#d93025) 16%, transparent)}',
       '.dshpu-chip:focus-visible{outline:var(--dsw-focus-ring-width,2px) solid var(--dsw-focus-ring-color,var(--dsw-alias-state-business-primary,#4d6bfe));outline-offset:2px}',
-      '.dshpu-chipIcon{display:grid;place-items:center;width:14px;height:14px}',
-      '.dshpu-chipText{font-variant-numeric:tabular-nums}',
+      // The glyph box is exactly 14px and the flex line centres it, so the icon is
+      // already on the chip's optical centre; the SVG is blockified so no inline
+      // baseline gap can push it off.
+      '.dshpu-chipIcon{display:block;flex:none;width:14px;height:14px;line-height:0}',
+      '.dshpu-chipIcon>svg{display:block;width:14px;height:14px}',
+      // Centring a line box does not centre its ink: Segoe UI's ascent (1.08em)
+      // dwarfs its descent (0.25em), so cap-height digits land 0.075em below the
+      // box centre - 0.9px at 12px, measured as 0.75-0.9px in the desktop build.
+      // line-height cannot fix this (span top and baseline shift together), so the
+      // nudge is applied to the text itself and keeps digits level with the icon.
+      '.dshpu-chipText{display:block;line-height:14px;font-variant-numeric:tabular-nums;transform:translateY(-0.75px)}',
       '.dshpu-spin{animation:dshpu-rotate 1s linear infinite}',
       '@keyframes dshpu-rotate{to{transform:rotate(360deg)}}',
       '.dshpu-body{display:flex;flex-direction:column;gap:14px;min-height:160px}',
