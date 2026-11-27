@@ -66,6 +66,10 @@ window.__ModuleLoader__.load({
       'done.snapshot': '更新前快照：{path}',
       'risk.boot': '启动关键',
       'risk.provider': '被 {count} 个插件依赖',
+      'risk.self': '本插件自身 · 单独更新',
+      'self.note': '{name} 是更新中心本体，只能单独更新；安装完成后必须完整重启 DSH。',
+      'self.alone': '本插件不能和其他插件一起更新。请只勾选它，或先取消勾选它。',
+      'error.self-update-alone': '本插件只能单独更新，请只勾选它。',
       'risk.unselected': '{count} 个启动关键 / 被依赖插件未勾选。请单独更新它们，并在更新后立即重启验证。',
       'risk.warning': '选中的插件包含启动关键项。更新后请立即重启验证；若 DSH 无法打开，在错误对话框点「禁用第三方插件、备份 profile patch 并重启」，或运行 repair.cmd 恢复快照。',
       'done.summary': '已更新 {count} 个插件',
@@ -172,6 +176,10 @@ window.__ModuleLoader__.load({
       'done.snapshot': 'Pre-update snapshot: {path}',
       'risk.boot': 'Boot-critical',
       'risk.provider': 'Used by {count} plugins',
+      'risk.self': 'Update center itself · runs alone',
+      'self.note': '{name} is the update center itself. It can only be updated on its own, and a full DSH restart is required afterwards.',
+      'self.alone': 'The update center cannot be updated together with other plugins. Select only it.',
+      'error.self-update-alone': 'The update center must be updated alone. Select only it.',
       'risk.unselected': '{count} boot-critical / depended-on plugins are not selected. Update them one at a time and restart to verify.',
       'risk.warning': 'The selection includes boot-critical plugins. Restart and verify right after updating; if DSH will not open, use “Disable third-party plugins” in the error dialog or run repair.cmd to restore the snapshot.',
       'done.summary': '{count} plugins updated',
@@ -385,7 +393,7 @@ window.__ModuleLoader__.load({
       }
 
       function message(code) {
-        const known = /^(busy|busy-session|check-first|release-changed|invalid-request|registry-unavailable|request-too-large|operation-failed|service-unavailable|snapshot-failed|rollback-unavailable|verification-failed|dsh-update)$/
+        const known = /^(busy|busy-session|check-first|release-changed|invalid-request|registry-unavailable|request-too-large|operation-failed|service-unavailable|snapshot-failed|rollback-unavailable|verification-failed|dsh-update|self-update-alone)$/
         return t(known.test(code) ? 'error.' + code : 'error.operation-failed')
       }
 
@@ -598,9 +606,10 @@ window.__ModuleLoader__.load({
         )
       }
 
-      function UpdateRow({ name, description, from, to, disabled, status, tone, showCheckbox, checked, onToggle, bootCritical, dependents }) {
+      function UpdateRow({ name, description, from, to, disabled, status, tone, showCheckbox, checked, onToggle, bootCritical, dependents, self }) {
         const risks = []
-        if (bootCritical === true) risks.push(t('risk.boot'))
+        if (self === true) risks.push(t('risk.self'))
+        else if (bootCritical === true) risks.push(t('risk.boot'))
         if ((dependents?.length ?? 0) > 0) risks.push(t('risk.provider', { count: dependents.length }))
         return h('li', { className: 'dshpu-row' },
           showCheckbox
@@ -780,8 +789,11 @@ window.__ModuleLoader__.load({
         const checking = state.checking || snapshot?.checking === true
         const checkedAt = snapshot?.checkedAt
         const risky = (item) => item.bootCritical === true || (item.dependents?.length ?? 0) > 0
-        const riskySelected = updates.filter((item) => selected.has(item.name) && risky(item))
-        const riskyUnselected = updates.filter((item) => !selected.has(item.name) && risky(item))
+        const riskySelected = updates.filter((item) => selected.has(item.name) && item.self !== true && risky(item))
+        const riskyUnselected = updates.filter((item) => !selected.has(item.name) && item.self !== true && risky(item))
+        const selfItems = updates.filter((item) => item.self === true)
+        const selfSelected = selfItems.some((item) => selected.has(item.name))
+        const selfMixed = selfSelected && selected.size > 1
         return h('div', { className: 'dshpu-body' },
           lastJob === null || lastJob === undefined
             ? null
@@ -824,6 +836,10 @@ window.__ModuleLoader__.load({
             ? h(StatusNote, { tone: 'warn', icon: h(UI.IconWarningOutlineMedium, { size: 16 }) },
               t('risk.warning'))
             : null,
+          selfItems.length > 0
+            ? h(StatusNote, { tone: selfMixed === true ? 'warn' : 'info', icon: selfMixed === true ? h(UI.IconWarningOutlineMedium, { size: 16 }) : h(UI.IconInfoOutlineRegular, { size: 16 }) },
+              selfMixed === true ? t('self.alone') : t('self.note', { name: selfItems[0].name }))
+            : null,
           updates.length > 0
             ? h('ul', { className: 'dshpu-list' },
               updates.map((item) => h(UpdateRow, {
@@ -840,6 +856,7 @@ window.__ModuleLoader__.load({
                 tone: 'idle',
                 bootCritical: item.bootCritical,
                 dependents: item.dependents,
+                self: item.self === true,
               })),
             )
             : null,
@@ -927,15 +944,31 @@ window.__ModuleLoader__.load({
         }, [open])
 
         function toggle(name, checked) {
+          // The update center is exclusive by construction: checking it clears
+          // the batch, and picking any other plugin clears it again.
+          const selfRow = updates.find((item) => item.self === true)
+          const isSelf = selfRow !== undefined && selfRow.name === name
           setSelected((current) => {
             const next = new Set(current)
-            if (checked) next.add(name)
-            else next.delete(name)
+            if (checked) {
+              if (isSelf) next.clear()
+              else if (selfRow !== undefined) next.delete(selfRow.name)
+              next.add(name)
+            } else {
+              next.delete(name)
+            }
             return next
           })
         }
 
         async function submit(waitForIdle) {
+          // The update center cannot ride along with a batch: refuse locally
+          // instead of letting the Host reject the whole selection.
+          const selfSelected = updates.some((item) => item.self === true && selected.has(item.name))
+          if (selfSelected && selected.size > 1) {
+            setActionError('self-update-alone')
+            return
+          }
           const names = [...selected]
           if (names.length === 0) return
           setBusy(true)

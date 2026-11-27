@@ -4,7 +4,7 @@
 
 GitHub: https://github.com/darkings/dsh-plugin-update-center · npm: https://www.npmjs.com/package/dsh-plugin-update-center
 
-它只更新 **npm registry 来源的 profile 插件**。DSH 自带插件、`github:` / `git:` / `file:` / `link:` / `workspace:` 安装的插件、以及 DSH 本体更新都不在这里处理。
+它只更新 **npm registry 来源的 profile 插件**，**包括它自己**。DSH 自带插件、`github:` / `git:` / `file:` / `link:` / `workspace:` 安装的插件、以及 DSH 本体更新都不在这里处理。
 
 ## 界面
 
@@ -49,6 +49,14 @@ installBundle(`${name}@${latest}`, { enabled: 原状态, saveExact: true, regist
 - 有任务正在运行或已有更新任务时不会直接更新；可以选择「任务完成后自动更新」进入队列。
 - 不自动重启 DSH，也不更新 DSH 本体。DSH 本体有更新（`available`/`downloading`/`installing`/`ready`）时禁止插件更新。
 
+## 自更新
+
+- 更新中心自己也走同一条检查 / 更新流程：列表里带「本插件自身 · 单独更新」标记，来源仍是 npm registry。
+- **必须单独更新**：和别的插件一起勾选会被拒绝（`self-update-alone`，409），避免一批插件半更新后卡在一个说不清的重启提示后面。
+- **安装时不做 remove**：直接 `installBundle` 覆盖正在运行的包，删掉自己会连带删掉 Host 正在执行的代码；覆盖安装被拒时才回退到官方 remove → install。
+- 更新成功后**一定**要求完整重启（即使 `application === 'applied'`），新代码只在新 Host 进程里生效；重启后自己回到最新版本、不再显示为可更新。
+- 失败时同样按单插件回滚：装回旧版本并校验，失败未回滚则标记 blocked，不给重启按钮。
+
 进度条口径：由于官方 API 不暴露 pnpm 的字节级下载进度，进度按「已完成插件数 + 当前阶段权重」推进（核对 5% → 移除 35% → 安装 65% → 完成 100%），而不是按下载百分比。
 
 ## 排队与生效
@@ -58,7 +66,7 @@ installBundle(`${name}@${latest}`, { enabled: 原状态, saveExact: true, regist
 - 每个插件开始前再查一次任务；运行中来新 conversation，当前插件安装完后暂停，任务结束再恢复。
 - 队列在页面刷新/关闭后保留（Host 内存）；Host 重启后不自动续跑。
 - 全部完成后聚合：任意失败项 → 不自动刷新，显示失败状态和「重试失败项」；任意成功插件带 `dsh.client` 或 `restart-required` → 记一条 **Host 级「待重启」**（不是 job 级）：关弹窗、刷新页面、再更新一批都不会清掉，只有真正的新 Host 进程（即重启完成）才会归零；有未回滚失败时这条记录标记为 blocked，只提示重试、不给重启按钮。页面不会自动刷新（页面刷新只换客户端、不换 Host，可能启动失败）；Host-only 更新由插件管理器按 applied 处理。
-- 失败插件保持旧版本，仍是「可更新」状态；可以立即重试，或重启 DSH 后在更新列表里重新检查/更新。
+- 失败插件保持旧版本，仍是「可更新」状态；可以立即重试，或重启 DSH 后在更新列表里重新检查/更新。自更新失败时同理：自己会重新出现在列表里，可以再试一次。
 - 客户端插件更新一律按「需要完整重启」处理，避免只刷新页面导致 Host/客户端版本不一致。
 
 ## DSH 本体更新

@@ -198,6 +198,7 @@ test('checks installed bundles and reports updates', async () => {
     clientDeps: [],
     dependents: [],
     hasClient: false,
+    self: false,
   })
   assert.equal(snapshot.checked, 1)
   assert.equal(registry.calls.length, 1)
@@ -599,6 +600,67 @@ test('restart-required installation suppresses the reload prompt', async () => {
   const job = engine.state.job
   assert.equal(job.restartRequired, true)
   assert.equal(job.reloadRequired, false)
+})
+
+test('keeps the update center itself as a lone candidate', () => {
+  const candidates = selectCandidates([
+    { name: 'dsh-plugin-update-center', version: '1.0.0', source: 'dsh-plugin-update-center@1.0.0', installed: true, availability: 'profile', removable: true, enabled: true },
+    { name: 'pkg-a', version: '1.0.0', source: 'pkg-a@1.0.0', installed: true, availability: 'profile', removable: true, enabled: true },
+  ])
+  assert.deepEqual(candidates.map((entry) => entry.name), ['dsh-plugin-update-center', 'pkg-a'])
+  assert.equal(candidates[0].self, true)
+  assert.equal(candidates[1].self, false)
+})
+
+test('installs a self update over the running package and requires a restart', async () => {
+  const rows = [
+    { name: 'dsh-plugin-update-center', version: '1.0.0', source: 'dsh-plugin-update-center@1.0.0', installed: true, availability: 'profile', removable: true, enabled: true },
+  ]
+  const manager = makeManager({ bundles: rows })
+  const registry = {
+    async release(name, signal, options = {}) {
+      const version = options.version ?? '1.2.0'
+      return { version, registry: 'https://registry.npmjs.org', manifest: { ...manifest(version), name } }
+    },
+  }
+  const { engine } = makeEngine({ manager, registry })
+  const checked = await engine.check({ force: true })
+  assert.equal(checked.updates.length, 1)
+  assert.equal(checked.updates[0].self, true)
+  await engine.start(['dsh-plugin-update-center'])
+  await waitFor(() => engine.state.job.state !== 'running')
+  const job = engine.state.job
+  assert.equal(job.state, 'done')
+  // No remove-stage: deleting the package would delete the running code.
+  assert.deepEqual(manager.calls.map((call) => call[0]), ['install'])
+  assert.equal(manager.calls[0][1], 'dsh-plugin-update-center@1.2.0')
+  assert.equal(job.restartRequired, true)
+  assert.equal(job.reloadRequired, false)
+  assert.equal(engine.snapshot().restart.pending, true)
+})
+
+test('refuses to mix the update center with other plugins', async () => {
+  const rows = [
+    { name: 'dsh-plugin-update-center', version: '1.0.0', source: 'dsh-plugin-update-center@1.0.0', installed: true, availability: 'profile', removable: true, enabled: true },
+    { name: 'pkg-a', version: '1.0.0', source: 'pkg-a@1.0.0', installed: true, availability: 'profile', removable: true, enabled: true },
+  ]
+  const registry = {
+    async release(name, signal, options = {}) {
+      const version = options.version ?? '1.2.0'
+      return { version, registry: 'https://registry.npmjs.org', manifest: { ...manifest(version), name } }
+    },
+  }
+  const { engine, manager } = makeEngine({ manager: makeManager({ bundles: rows }), registry })
+  await engine.check({ force: true })
+  await assert.rejects(
+    engine.start(['dsh-plugin-update-center', 'pkg-a']),
+    (error) => error.code === 'self-update-alone',
+  )
+  assert.deepEqual(manager.calls, [])
+  // The lone self update is still accepted.
+  await engine.start(['dsh-plugin-update-center'])
+  await waitFor(() => engine.state.job.state !== 'running')
+  assert.equal(engine.state.job.state, 'done')
 })
 
 test('keeps the restart requirement after the job is dismissed', async () => {

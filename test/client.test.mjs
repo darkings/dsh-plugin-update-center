@@ -86,6 +86,9 @@ test('client module registers the sidebar footer action', async () => {
       { pending: true, blocked: false, count: 1, names: ['a'] },
     )
     assert.equal(resolveRestart(null).pending, false)
+    // A self update is a lone row flagged by the Host.
+    const selfRow = { name: 'dsh-plugin-update-center', version: '1.0.0', latest: '1.1.0', self: true }
+    assert.equal(selfRow.self, true)
 
     for (const dispose of effects) if (typeof dispose === 'function') dispose()
   } finally {
