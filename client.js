@@ -258,11 +258,13 @@ window.__ModuleLoader__.load({
       '.dshpu-chipIcon{display:block;flex:none;width:14px;height:14px;line-height:0}',
       '.dshpu-chipIcon>svg{display:block;width:14px;height:14px}',
       // Centring a line box does not centre its ink: Segoe UI's ascent (1.08em)
-      // dwarfs its descent (0.25em), so cap-height digits land 0.075em below the
-      // box centre - 0.9px at 12px, measured as 0.75-0.9px in the desktop build.
-      // line-height cannot fix this (span top and baseline shift together), so the
-      // nudge is applied to the text itself and keeps digits level with the icon.
-      '.dshpu-chipText{display:block;line-height:14px;font-variant-numeric:tabular-nums;transform:translateY(-0.75px)}',
+      // dwarfs its descent (0.25em), so cap-height digits land about 0.075em below
+      // the box centre - 0.9px at 12px. line-height cannot fix that (the span top
+      // and the baseline shift together), so the text carries its own nudge.
+      // -0.4px is the measured optimum: swept from 0 to -0.9px through a real
+      // headless render, it leaves the count 0.07 CSS px from the glyph centre,
+      // while -0.75px overshoots to -0.12px.
+      '.dshpu-chipText{display:block;line-height:14px;font-variant-numeric:tabular-nums;transform:translateY(-0.4px)}',
       '.dshpu-spin{animation:dshpu-rotate 1s linear infinite}',
       '@keyframes dshpu-rotate{to{transform:rotate(360deg)}}',
       '.dshpu-body{display:flex;flex-direction:column;gap:14px;min-height:160px}',

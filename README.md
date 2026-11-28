@@ -135,7 +135,15 @@ plugin_manager install_bundle C:\Users\Jie\Projects\dsh-plugins\dsh-plugin-updat
 npm test
 ```
 
-覆盖：版本比较与 engines 范围、更新计划筛选、remove → install → 回滚顺序、发布变化中止、队列空闲等待/取消、失败重试与回滚续跑、重启与完整重启、残留扫描与安全清理、HTTP 路由的鉴权头/请求体/错误码、registry 回退与范围检查。
+chip 的真实渲染（浅色 / 深色）：
+
+| 浅色 | 深色 |
+| --- | --- |
+| ![浅色](docs/chip-light.png) | ![深色](docs/chip-dark.png) |
+
+测试里有一组**真实渲染**的截图用例（`test/chip-visual.test.mjs`）：它直接从 `client.js` 里取 `STYLE`，用本机 Edge/Chrome 无头模式按 2× 渲染 chip，再解码 PNG 量出图标与数字的墨迹重心，要求两者偏差 < 0.25 CSS px（防止 28px chip 里那种亚像素错位回潮）。机器上没有 Chromium 系浏览器时这组用例自动 skip，不判失败。
+
+覆盖：版本比较与 engines 范围、更新计划筛选、remove → install → 回滚顺序、发布变化中止、队列空闲等待/取消、失败重试与回滚续跑、重启与完整重启、自更新（单独更新 / 原地覆盖 / 强制重启）、残留扫描与安全清理、HTTP 路由的鉴权头/请求体/错误码、registry 回退与范围检查、chip 的真实渲染对齐与配色 token。
 
 ## 文件
 
